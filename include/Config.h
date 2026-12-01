@@ -24,7 +24,7 @@ constexpr uint8_t DISPLAY_ROW_PATTERN = 32;
 // REFRESH_US must stay above the longest refresh, or refreshes overrun and
 // come unevenly - the tuning console (Display.h) prints the timing.
 constexpr uint16_t DISPLAY_SHOW_TIME = 10;
-constexpr uint32_t DISPLAY_REFRESH_US = 2200;
+constexpr uint32_t DISPLAY_REFRESH_US = 2800;
 
 // Microseconds to wait after switching each row-address line (A B C D E),
 // so the panel's row selector settles before the row lights up. The SRYLED
