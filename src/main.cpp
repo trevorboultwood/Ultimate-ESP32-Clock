@@ -432,6 +432,7 @@ void setup()
 
   // Intialise display library
   // display.begin(16, SPI_BUS_CLK, 27, SPI_BUS_MISO, SPI_BUS_SS); // TinyPICO
+  display.setMuxDelay(0,1,0,0,0);
   display.begin(32); // Generic ESP32 including Huzzah
   display.flushDisplay();
 
