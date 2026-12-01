@@ -19,8 +19,19 @@ constexpr uint8_t MATRIX_CENTRE_Y = MATRIX_CENTER_Y - 1;
 // Row scan pattern passed to PxMATRIX::begin() (1/32 scan for 64x64 panels).
 constexpr uint8_t DISPLAY_ROW_PATTERN = 32;
 // How long each row is lit per refresh, and how often the refresh ISR runs.
+// Each refresh sends one colour bit-plane (PxMATRIX_COLOR_DEPTH, set in
+// platformio.ini), so full images/s = 1e6 / (REFRESH_US * COLOR_DEPTH).
+// REFRESH_US must stay above the longest refresh, or refreshes overrun and
+// come unevenly - the tuning console (Display.h) prints the timing.
 constexpr uint16_t DISPLAY_SHOW_TIME = 10;
-constexpr uint32_t DISPLAY_REFRESH_US = 2000;
+constexpr uint32_t DISPLAY_REFRESH_US = 2200;
+
+// Microseconds to wait after switching each row-address line (A B C D E),
+// so the panel's row selector settles before the row lights up. The SRYLED
+// P2.5 64x64 (2121, 32S, "JJ V6") flickers badly - worst on dim colours and
+// the bottom rows - with less than 2 on every line. (Panels with a JXI5020
+// driver are reported to be fine with 0.)
+#define DISPLAY_MUX_DELAY 2, 2, 2, 2, 2
 
 // ---- Wiring (generic ESP32) -------------------------------------------------
 // R0 -> GPIO13 and CLK -> GPIO14 are the ESP32 hardware SPI pins that

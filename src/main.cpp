@@ -41,6 +41,8 @@ void setup()
 
 void loop()
 {
+  displayConsole();
+
   // Once a second: check the time and blink the colon.
   tetrisClock.update(patterns.current().showsColon());
 
