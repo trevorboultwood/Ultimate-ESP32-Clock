@@ -21,6 +21,7 @@
 #include "Display.h"
 #include "LocalTime.h"
 #include "Ota.h"
+#include "Renderer.h"
 #include "Settings.h"
 #include "TetrisClock.h"
 #include "WebUi.h"
@@ -46,6 +47,10 @@ void setup()
 
   display.clearDisplay();
   tetrisClock.playIntro(INTRO_TEXT);
+
+  // From here on, patterns are drawn on core 0 (Renderer.cpp). loop() keeps
+  // the clock, the network and the dashboard.
+  rendererBegin();
 }
 
 void loop()
@@ -54,13 +59,27 @@ void loop()
   webHandle();
   displayConsole();
 
+  // Everything below changes the digits or the patterns, which the drawing
+  // task on core 0 also uses, so it's done holding the renderer lock. Only
+  // take it when there's something to do, so loop() doesn't wait on a frame
+  // being drawn every time round.
+  int requested = patterns.takeRequest();
+  bool busy = requested >= 0 || tetrisClock.updateDue() || tetrisClock.isAnimating() ||
+              tetrisClock.hasNews();
+  if (!busy)
+  {
+    delay(1);
+    return;
+  }
+
+  RendererLock lock;
+
   // Once a second: check the time and blink the colon.
   tetrisClock.update(patterns.current().showsColon());
 
   // "Show" on the dashboard: switch pattern now, with the digits put straight
   // in place (no fall). If the minute changes soon after, keep this pattern
   // and just update the digits, so it gets a fair showing.
-  int requested = patterns.takeRequest();
   if (requested >= 0)
   {
     tetrisClock.finishNow();
@@ -75,7 +94,8 @@ void loop()
   if (tetrisClock.takeRedrawn() && patterns.current().outlinesClock())
     tetrisClock.outlineDigits();
 
-  // A new minute: the digits fall into place before anything else is drawn.
+  // A new minute: the digits fall into place. Pattern drawing pauses
+  // meanwhile (the drawing task checks isAnimating()).
   if (tetrisClock.isAnimating())
   {
     tetrisClock.animate();
@@ -89,6 +109,4 @@ void loop()
     if (patterns.current().outlinesClock())
       tetrisClock.outlineDigits();
   }
-
-  patterns.update();
 }

@@ -26,6 +26,13 @@ public:
 
   bool isAnimating() const { return !finished_; }
 
+  // True when update() has its once-a-second work to do.
+  bool updateDue() const { return millis() - lastTickMs_ >= 1000; }
+
+  // True when an animation just finished or the digits were redrawn, i.e.
+  // takeJustFinished() / takeRedrawn() have something for loop().
+  bool hasNews() const { return justFinished_ || redrawn_; }
+
   // Draw the next animation frame if one is due. Call every loop() while
   // isAnimating() is true.
   void animate();

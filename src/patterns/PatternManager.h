@@ -23,8 +23,6 @@ public:
   uint32_t enabled() const { return enabled_; }
   bool isEnabled(int index) const { return enabled_ & (1UL << index); }
 
-  // Frames drawn per second over the last 5 seconds.
-  uint32_t fps() const { return lastFps_; }
   void previous();
 
   // Jump straight to a pattern (wraps around) and start it.
@@ -36,12 +34,9 @@ public:
   int count() const;
   int index() const { return index_; }
 
-  // Call every loop(): draws the next frame once PATTERN_FRAME_MS has passed,
-  // and prints the frame rate actually achieved every 5 seconds.
-  void update();
-
-  // Draw one frame of the current pattern right now. Also changes palette
-  // now and then. (The emulator paces frames itself and calls this.)
+  // Draw one frame of the current pattern. Also changes palette now and
+  // then. Called every PATTERN_FRAME_MS by the drawing task on core 0
+  // (Renderer.cpp), or by the emulator.
   void drawFrame();
 
   Pattern &current();
@@ -51,10 +46,6 @@ private:
   // Starts on the cube, so the first next() lands on the caleidoscope.
   int index_ = 7;
   uint16_t frames_ = 0;
-  uint32_t lastFrameMs_ = 0;
-  uint32_t fpsFrames_ = 0;
-  uint32_t fpsStartMs_ = 0;
-  uint32_t lastFps_ = 0;
   uint32_t enabled_ = 0xFFFFFFFF;
   int requested_ = -1;
 };

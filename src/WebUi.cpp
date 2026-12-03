@@ -2,6 +2,7 @@
 #include "Config.h"
 #include "Display.h"
 #include "LocalTime.h"
+#include "Renderer.h"
 #include "Settings.h"
 #include "TetrisClock.h"
 #include "WebPage.h"
@@ -72,7 +73,7 @@ static void handleState()
   json += ",\"pattern\":";
   appendJsonString(json, patterns.current().name());
   json += ",\"patternIndex\":" + String(patterns.index());
-  json += ",\"fps\":" + String(patterns.fps());
+  json += ",\"fps\":" + String(rendererFps());
   json += ",\"refreshPerSec\":" + String(stats.refreshPerSec);
   json += ",\"imagesPerSec\":" + String(stats.imagesPerSec);
   json += ",\"refreshCpu\":" + String(stats.cpuPercent);

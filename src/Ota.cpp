@@ -1,6 +1,7 @@
 #include "Ota.h"
 #include "Config.h"
 #include "Display.h"
+#include "Renderer.h"
 
 #include <ArduinoOTA.h>
 
@@ -14,7 +15,9 @@ void otaBegin()
     Serial.println("OTA: update starting");
     // The panel refresh keeps one core busy most of the time and can't run
     // while flash is being written, so stop it. The panel goes dark until
-    // the clock restarts with the new firmware.
+    // the clock restarts with the new firmware. Pattern drawing stops too,
+    // leaving core 0 to the network.
+    rendererStop();
     displayStop();
   });
 
