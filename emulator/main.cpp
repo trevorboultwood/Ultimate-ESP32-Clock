@@ -19,11 +19,14 @@
 #include "MaskedDisplay.h"
 #include "Palette.h"
 #include "patterns/PatternManager.h"
+#include "patterns/Sky.h"
 
 // The firmware creates these in Display.cpp / LocalTime.cpp, which need the
 // real hardware and network, so the emulator owns them instead.
 PxMATRIX display(MATRIX_WIDTH, MATRIX_HEIGHT);
 Timezone localTime;
+Timezone UTC(true);
+long long emulatorTimeOffset = 0;
 
 namespace
 {
@@ -51,6 +54,9 @@ namespace
         "  --auto N           Move to the next pattern every N seconds\n"
         "  --screenshot FILE  Run without a window, save a .bmp after --frames, exit\n"
         "  --frames N         Frames to run before the screenshot (default 120)\n"
+        "  --time WHEN        Pretend it's this UTC time, e.g. \"2026-06-21 20:30\"\n"
+        "  --location LAT,LON Where the clock is, for the Sky pattern (default London)\n"
+        "  --weather KIND     clear, partly, cloudy, fog, rain, snow or storm\n"
         "\n"
         "Keys: Right/Space next pattern, Left previous, P new palette,\n"
         "      C toggle clock, Esc/Q quit\n");
@@ -93,6 +99,54 @@ namespace
         opt.screenshot = value("--screenshot");
       else if (arg == "--frames")
         opt.frames = std::max(1, std::atoi(value("--frames")));
+      else if (arg == "--time")
+      {
+        const char *when = value("--time");
+        std::tm t{};
+        if (std::sscanf(when, "%d-%d-%d %d:%d", &t.tm_year, &t.tm_mon, &t.tm_mday, &t.tm_hour, &t.tm_min) != 5)
+        {
+          std::fprintf(stderr, "--time needs \"YYYY-MM-DD HH:MM\" (UTC)\n");
+          std::exit(2);
+        }
+        t.tm_year -= 1900;
+        t.tm_mon -= 1;
+        emulatorTimeOffset = (long long)timegm(&t) - (long long)std::time(nullptr);
+      }
+      else if (arg == "--location")
+      {
+        if (std::sscanf(value("--location"), "%f,%f", &skyLocation.latitude, &skyLocation.longitude) != 2)
+        {
+          std::fprintf(stderr, "--location needs LAT,LON, e.g. 51.5,-0.13\n");
+          std::exit(2);
+        }
+      }
+      else if (arg == "--weather")
+      {
+        struct Kind
+        {
+          const char *name;
+          uint8_t code, cover;
+        };
+        static const Kind kinds[] = {{"clear", 0, 0},  {"partly", 2, 45}, {"cloudy", 3, 100}, {"fog", 45, 100},
+                                     {"rain", 63, 95}, {"snow", 73, 95},  {"storm", 95, 100}};
+        std::string kind = value("--weather");
+        bool found = false;
+        for (const Kind &k : kinds)
+          if (kind == k.name)
+          {
+            weatherNow.valid = true;
+            weatherNow.code = k.code;
+            weatherNow.cloudCover = k.cover;
+            weatherNow.windKmh = 15;
+            weatherNow.temperatureC = 8;
+            found = true;
+          }
+        if (!found)
+        {
+          std::fprintf(stderr, "--weather: clear, partly, cloudy, fog, rain, snow or storm\n");
+          std::exit(2);
+        }
+      }
       else if (arg.rfind("--", 0) == 0)
       {
         std::fprintf(stderr, "Unknown option %s\n\n", arg.c_str());

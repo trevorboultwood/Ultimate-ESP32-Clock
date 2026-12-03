@@ -22,6 +22,7 @@ static SnowPattern snowPattern;
 static SandPattern sandPattern;
 static LifePattern lifePattern;
 static DigitalRainPattern digitalRainPattern;
+static SkyPattern skyPattern;
 
 // The order patterns are shown in. New patterns go at the end: the
 // dashboard's on/off settings are saved by position.
@@ -42,6 +43,7 @@ static Pattern *const playlist[] = {
     &sandPattern,
     &lifePattern,
     &digitalRainPattern,
+    &skyPattern,
 };
 static const int playlistLength = sizeof(playlist) / sizeof(playlist[0]);
 

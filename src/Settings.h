@@ -10,6 +10,8 @@ struct Settings
   bool twelveHour;
   String timezone;          // Olson name, e.g. "Europe/London"
   uint32_t enabledPatterns; // bit i = pattern i is in the rotation
+  float latitude;           // for the Sky pattern and the weather
+  float longitude;
 };
 
 extern Settings settings;

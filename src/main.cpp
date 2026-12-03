@@ -25,8 +25,10 @@
 #include "Settings.h"
 #include "TetrisClock.h"
 #include "WebUi.h"
+#include "Weather.h"
 #include "WifiSetup.h"
 #include "patterns/PatternManager.h"
+#include "patterns/Sky.h"
 
 void setup()
 {
@@ -41,6 +43,8 @@ void setup()
   displaySetBrightness(settings.brightness);
   patterns.setEnabled(settings.enabledPatterns);
   tetrisClock.setTwelveHour(settings.twelveHour);
+  skyLocation = {settings.latitude, settings.longitude};
+  weatherBegin();
 
   tetrisClock.showConnecting();
   syncTime(settings.timezone.c_str());
@@ -58,6 +62,9 @@ void loop()
   otaHandle();
   webHandle();
   displayConsole();
+  // ezTime's housekeeping: re-syncs with NTP every 30 minutes. Without it
+  // the clock runs on its own crystal from boot and slowly drifts.
+  events();
 
   // Everything below changes the digits or the patterns, which the drawing
   // task on core 0 also uses, so it's done holding the renderer lock. Only

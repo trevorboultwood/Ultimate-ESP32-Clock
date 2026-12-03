@@ -60,6 +60,14 @@ constexpr uint8_t PIN_E = 12;
 // Used if the online lookup fails (POSIX format, UK GMT/BST rules).
 #define CLOCK_TIMEZONE_FALLBACK "GMT0BST,M3.5.0/1,M10.5.0"
 
+// Where the clock is, for the Sky pattern's sun, moon and weather. Change it
+// in the web dashboard; these are just the starting values (London).
+constexpr float CLOCK_LATITUDE = 51.5f;
+constexpr float CLOCK_LONGITUDE = -0.13f;
+
+// How often to fetch the weather from Open-Meteo.
+constexpr uint32_t WEATHER_REFRESH_MINUTES = 15;
+
 // true = "1:15 PM" style, false = "13:15".
 constexpr bool TWELVE_HOUR_FORMAT = true;
 

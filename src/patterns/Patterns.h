@@ -5,6 +5,7 @@
 #include <FastLED.h>
 #include "Config.h"
 #include "Pattern.h"
+#include "Sky.h"
 
 // Spinning radar sweep.
 class RadarPattern : public Pattern
@@ -276,6 +277,38 @@ private:
     bool active = false;
   };
   Drop drops_[48];
+};
+
+// The real sky above the clock, with the current weather.
+class SkyPattern : public Pattern
+{
+public:
+  const char *name() const override { return "Sky"; }
+  void start() override;
+  void draw() override;
+  bool outlinesClock() const override { return true; } // readable on any sky
+
+private:
+  struct Star
+  {
+    uint8_t x, y, phase;
+  };
+  struct Particle
+  {
+    float x, y, speed;
+  };
+
+  void updateSky();
+
+  Star stars_[50];
+  Particle particles_[70];
+  SkyPosition sun_ = {-30, 0};
+  SkyPosition moon_ = {-30, 0};
+  float phase_ = 0;
+  uint32_t lastSkyUpdateMs_ = 0;
+  uint32_t frame_ = 0;
+  float cloudDrift_ = 0;
+  uint8_t flash_ = 0;
 };
 
 // Analogue clock face. Takes over the whole screen.

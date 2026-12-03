@@ -59,6 +59,7 @@ static const char WEB_PAGE[] PROGMEM = R"html(<!doctype html>
       <div class="stat"><span>Up for</span><b id="uptime">-</b></div>
       <div class="stat"><span>WiFi signal</span><b id="rssi">-</b></div>
       <div class="stat"><span>Free memory</span><b id="heap">-</b></div>
+      <div class="stat"><span>Weather</span><b id="weather">-</b></div>
     </div>
   </section>
 
@@ -84,6 +85,17 @@ static const char WEB_PAGE[] PROGMEM = R"html(<!doctype html>
       <option>Australia/Sydney</option><option>Asia/Tokyo</option><option>Asia/Kolkata</option>
     </datalist>
     <div class="msg" id="displayMsg"></div>
+  </section>
+
+  <section>
+    <h2>Location</h2>
+    <div class="row">
+      <input type="text" id="latitude" inputmode="decimal" placeholder="Latitude, e.g. 51.5">
+      <input type="text" id="longitude" inputmode="decimal" placeholder="Longitude, e.g. -0.13">
+      <button id="saveLocation">Set</button>
+    </div>
+    <div class="msg" id="locationMsg"></div>
+    <p class="note">For the Sky pattern's sun, moon and stars, and the weather. Find yours by right-clicking a spot in Google Maps. Weather data by <a href="https://open-meteo.com/" style="color:var(--accent)">Open-Meteo.com</a>.</p>
   </section>
 
   <section>
@@ -134,10 +146,17 @@ function render() {
   $('h12').classList.toggle('on', state.twelveHour);
   $('h24').classList.toggle('on', !state.twelveHour);
 
+  const w = state.weather;
+  $('weather').textContent = w.valid
+    ? w.description + ', ' + Math.round(w.temperature) + '°C' + (w.ageSeconds > 1800 ? ' (old)' : '')
+    : 'Waiting…';
+
   if (!filled) { // don't fight the user while they're editing
     $('brightness').value = state.brightness;
     $('brightnessValue').textContent = state.brightness;
     $('timezone').value = state.timezone;
+    $('latitude').value = state.latitude;
+    $('longitude').value = state.longitude;
     filled = true;
   }
 
@@ -184,6 +203,13 @@ $('saveTimezone').onclick = () => {
   say($('displayMsg'), 'Looking up timezone…');
   post('/api/settings', { timezone:$('timezone').value }).then(r => {
     say($('displayMsg'), r.ok ? 'Timezone set.' : r.error, !r.ok);
+    refresh();
+  });
+};
+
+$('saveLocation').onclick = () => {
+  post('/api/settings', { latitude:$('latitude').value, longitude:$('longitude').value }).then(r => {
+    say($('locationMsg'), r.ok ? 'Location set. Fetching the weather there…' : r.error, !r.ok);
     refresh();
   });
 };

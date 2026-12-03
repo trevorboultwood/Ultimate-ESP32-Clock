@@ -2,6 +2,7 @@
 // Just enough of the Arduino API for the clock's pattern code to compile and
 // run on a PC. Only what the firmware actually uses is here.
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -30,6 +31,15 @@ typedef bool boolean;
 
 #define F(text) (text)
 #define PROGMEM
+
+template <typename T, typename L, typename H>
+inline T constrain(T value, L low, H high)
+{
+  return value < low ? low : (value > high ? high : value);
+}
+
+using std::max;
+using std::min;
 
 // Signatures match the declarations in FastLED's Linux port
 // (lib/FastLED/platforms/unix/linux/led_sysdefs_linux.h).

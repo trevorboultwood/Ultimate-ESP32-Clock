@@ -6,7 +6,9 @@
 #include "Settings.h"
 #include "TetrisClock.h"
 #include "WebPage.h"
+#include "Weather.h"
 #include "patterns/PatternManager.h"
+#include "patterns/Sky.h"
 
 #include <ESPmDNS.h>
 #include <Update.h>
@@ -92,6 +94,22 @@ static void handleState()
   json += settings.twelveHour ? "true" : "false";
   json += ",\"timezone\":";
   appendJsonString(json, settings.timezone);
+  json += ",\"latitude\":" + String(settings.latitude, 4);
+  json += ",\"longitude\":" + String(settings.longitude, 4);
+
+  const WeatherNow weather = weatherNow;
+  json += ",\"weather\":{\"valid\":";
+  json += weather.valid ? "true" : "false";
+  if (weather.valid)
+  {
+    json += ",\"description\":";
+    appendJsonString(json, weatherDescription(weather.code));
+    json += ",\"temperature\":" + String(weather.temperatureC, 1);
+    json += ",\"cloudCover\":" + String(weather.cloudCover);
+    json += ",\"wind\":" + String(weather.windKmh, 0);
+    json += ",\"ageSeconds\":" + String(weatherAgeSeconds());
+  }
+  json += '}';
 
   json += ",\"patterns\":[";
   for (int i = 0; i < patterns.count(); i++)
@@ -148,6 +166,21 @@ static void handleSettings()
   {
     settings.enabledPatterns = strtoul(server.arg("patterns").c_str(), nullptr, 10);
     patterns.setEnabled(settings.enabledPatterns);
+  }
+
+  if (server.hasArg("latitude") || server.hasArg("longitude"))
+  {
+    float latitude = server.hasArg("latitude") ? server.arg("latitude").toFloat() : settings.latitude;
+    float longitude = server.hasArg("longitude") ? server.arg("longitude").toFloat() : settings.longitude;
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180)
+    {
+      sendResult(false, "Latitude must be -90 to 90 and longitude -180 to 180.");
+      return;
+    }
+    settings.latitude = latitude;
+    settings.longitude = longitude;
+    skyLocation = {latitude, longitude};
+    weatherRefreshNow(); // weather for the new place
   }
 
   settingsSave();
