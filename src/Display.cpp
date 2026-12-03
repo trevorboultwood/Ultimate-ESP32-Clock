@@ -45,6 +45,14 @@ void displayBegin()
   display.clearDisplay();
 }
 
+void displayStop()
+{
+  if (refreshTimer)
+    timerAlarmDisable(refreshTimer);
+  // Make sure the last row isn't left lit (OE high = LEDs off).
+  digitalWrite(PIN_OE, HIGH);
+}
+
 // ============================================================================
 //  Tuning console
 //  Type commands into the serial monitor (115200 baud) to try panel settings

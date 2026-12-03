@@ -10,6 +10,10 @@ extern PxMATRIX display;
 // Call this only after WiFi is connected - starting it earlier crashes.
 void displayBegin();
 
+// Stop refreshing the panel and switch the LEDs off (used during OTA
+// updates). Only a restart starts it again.
+void displayStop();
+
 // Call every loop(): reads panel-tuning commands from the serial monitor and
 // prints refresh timing every 5 seconds. Type "help" to list the commands.
 void displayConsole();

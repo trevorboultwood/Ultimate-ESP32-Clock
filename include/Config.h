@@ -76,6 +76,14 @@ constexpr bool FORCE_REFRESH = true;
 #define WIFI_SETUP_AP_NAME "WiFiManagerAP"
 #define WIFI_SETUP_AP_PASSWORD "password"
 
+// ---- Over-the-air updates ---------------------------------------------------
+// The clock accepts new firmware over WiFi: pio run -e ota -t upload
+// (the upload address is in platformio.ini, env:ota).
+#define OTA_HOSTNAME "ultimate-clock"
+// Leave empty for no password. If you set one, also set the same value in
+// platformio.ini (env:ota, upload_flags = --auth=...).
+#define OTA_PASSWORD ""
+
 // ---- Animation timing -------------------------------------------------------
 // Time between frames of the falling-block clock animation.
 constexpr uint32_t TETRIS_FRAME_MS = 50;

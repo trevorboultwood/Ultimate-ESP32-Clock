@@ -20,6 +20,7 @@
 #include "Config.h"
 #include "Display.h"
 #include "LocalTime.h"
+#include "Ota.h"
 #include "TetrisClock.h"
 #include "WifiSetup.h"
 #include "patterns/PatternManager.h"
@@ -30,6 +31,7 @@ void setup()
 
   // WiFi has to come first: starting the display before WiFi connects crashes.
   connectWifi();
+  otaBegin();
   displayBegin();
 
   tetrisClock.showConnecting();
@@ -41,6 +43,7 @@ void setup()
 
 void loop()
 {
+  otaHandle();
   displayConsole();
 
   // Once a second: check the time and blink the colon.
