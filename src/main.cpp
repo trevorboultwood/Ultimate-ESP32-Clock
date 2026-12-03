@@ -21,21 +21,28 @@
 #include "Display.h"
 #include "LocalTime.h"
 #include "Ota.h"
+#include "Settings.h"
 #include "TetrisClock.h"
+#include "WebUi.h"
 #include "WifiSetup.h"
 #include "patterns/PatternManager.h"
 
 void setup()
 {
   Serial.begin(115200);
+  settingsLoad(); // brightness, 12/24 hour, timezone, patterns (web dashboard)
 
   // WiFi has to come first: starting the display before WiFi connects crashes.
   connectWifi();
   otaBegin();
+  webBegin();
   displayBegin();
+  displaySetBrightness(settings.brightness);
+  patterns.setEnabled(settings.enabledPatterns);
+  tetrisClock.setTwelveHour(settings.twelveHour);
 
   tetrisClock.showConnecting();
-  syncTime();
+  syncTime(settings.timezone.c_str());
 
   display.clearDisplay();
   tetrisClock.playIntro(INTRO_TEXT);
@@ -44,6 +51,7 @@ void setup()
 void loop()
 {
   otaHandle();
+  webHandle();
   displayConsole();
 
   // Once a second: check the time and blink the colon.

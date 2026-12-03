@@ -27,6 +27,15 @@ emulator/                 Runs the patterns on a PC, no ESP32 needed (see emulat
 
 Every minute the time falls into place, then the next background pattern plays around the digits until the minute changes.
 
+### Web dashboard and updates
+Once the clock is on WiFi, open `http://<clock IP>/` or `http://ultimate-clock.local/` (the IP is printed over serial at boot). From there you can:
+- see the time, current pattern and frame rates
+- set brightness, 12/24 hour and timezone (saved on the clock)
+- choose which patterns take turns, or show one now
+- upload new firmware (`.pio/build/esp-wrover-kit/firmware.bin`)
+
+Or update straight from PlatformIO over WiFi: `pio run -e ota -t upload` (set the clock's IP in `platformio.ini`, `env:ota`). Set `OTA_PASSWORD` in `include/Config.h` to require a password for both.
+
 ### Adding a pattern
 1. Declare a class deriving from `Pattern` in `src/patterns/Patterns.h`.
 2. Implement `draw()` (and optionally `start()`) in a new `.cpp` in `src/patterns/`.

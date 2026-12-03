@@ -9,7 +9,8 @@ TetrisClock tetrisClock;
 // Where the digits sit. y was moved down 15 from the original 26 to centre
 // the time on a 64-pixel-tall panel. In 12-hour mode the digits shift left
 // to make room for AM/PM on the right.
-static constexpr int DIGITS_X = TWELVE_HOUR_FORMAT ? -6 : 2;
+static constexpr int DIGITS_X_12H = -6;
+static constexpr int DIGITS_X_24H = 2;
 static constexpr int DIGITS_Y = 41;
 static constexpr int AMPM_X = 56;
 static constexpr int AMPM_M_Y = 40;
@@ -69,10 +70,30 @@ void TetrisClock::update(bool colonAllowed)
     drawColon();
 }
 
+void TetrisClock::setTwelveHour(bool twelveHour)
+{
+  if (twelveHour == twelveHour_)
+    return;
+  twelveHour_ = twelveHour;
+  replay();
+}
+
+void TetrisClock::replay()
+{
+  // Forget what's shown, so the next once-a-second check redraws it all.
+  lastTime_ = "";
+  lastAmPm_ = "";
+}
+
+int TetrisClock::digitsX() const
+{
+  return twelveHour_ ? DIGITS_X_12H : DIGITS_X_24H;
+}
+
 void TetrisClock::refreshTime()
 {
   String time;
-  if (TWELVE_HOUR_FORMAT)
+  if (twelveHour_)
   {
     // "1:15" or "11:15" (12 hour, no leading 0). Pad to a fixed width so
     // the digits don't jump around.
@@ -122,9 +143,9 @@ void TetrisClock::animate()
   {
     done = digits_.drawText(1, 21);
   }
-  else if (TWELVE_HOUR_FORMAT)
+  else if (twelveHour_)
   {
-    bool digitsDone = digits_.drawNumbers(DIGITS_X, DIGITS_Y, showColon_);
+    bool digitsDone = digits_.drawNumbers(digitsX(), DIGITS_Y, showColon_);
     bool mDone = amPmM_.drawText(AMPM_X, AMPM_M_Y);
     // Only drop the top letter once the bottom one has landed.
     bool letterDone = mDone && amPmLetter_.drawText(AMPM_X, AMPM_LETTER_Y);
@@ -132,7 +153,7 @@ void TetrisClock::animate()
   }
   else
   {
-    done = digits_.drawNumbers(DIGITS_X, DIGITS_Y, showColon_);
+    done = digits_.drawNumbers(digitsX(), DIGITS_Y, showColon_);
   }
 
   // Back to drawing straight on the panel (colon blink, "Connecting").
@@ -168,7 +189,7 @@ void TetrisClock::drawColon()
   uint16_t colour = showColon_ ? digits_.tetrisWHITE : digits_.tetrisBLACK;
   // Adjusted for the height the blocks fall from.
   int y = DIGITS_Y - (TETRIS_Y_DROP_DEFAULT * digits_.scale);
-  digits_.drawColon(DIGITS_X, y, colour);
+  digits_.drawColon(digitsX(), y, colour);
 }
 
 void TetrisClock::outlineDigits()

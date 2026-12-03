@@ -5,6 +5,7 @@
 // https://github.com/witnessmenow/WiFi-Tetris-Clock
 
 #include <TetrisMatrixDraw.h>
+#include "Config.h"
 #include "MaskedDisplay.h"
 
 class TetrisClock
@@ -32,6 +33,14 @@ public:
   // Returns true once each time a time animation completes.
   bool takeJustFinished();
 
+  // 12-hour (with AM/PM) or 24-hour digits. Takes effect within a second.
+  void setTwelveHour(bool twelveHour);
+  bool twelveHour() const { return twelveHour_; }
+
+  // Drop the digits in again within a second, as if the minute had changed
+  // (e.g. after a timezone change, or to show a chosen pattern now).
+  void replay();
+
   // Redraw the digits as white outlines with black centres, so a busy
   // background shows through them.
   void outlineDigits();
@@ -40,6 +49,7 @@ private:
   void refreshTime();
   void drawColon();
   void copyFrameToDisplay();
+  int digitsX() const;
 
   // Animation frames are built here off-screen, then copied to the panel in
   // one pass. Clearing and redrawing the panel directly flickers, because
@@ -53,6 +63,7 @@ private:
   TetrisMatrixDraw amPmM_;      // the "M" of AM/PM
   TetrisMatrixDraw amPmLetter_; // the "A" or "P" of AM/PM
 
+  bool twelveHour_ = TWELVE_HOUR_FORMAT;
   bool introMode_ = true;
   bool finished_ = false;
   bool justFinished_ = false;

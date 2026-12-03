@@ -45,6 +45,19 @@ void displayBegin()
   display.clearDisplay();
 }
 
+void displayPause()
+{
+  if (refreshTimer)
+    timerAlarmDisable(refreshTimer);
+  digitalWrite(PIN_OE, HIGH); // don't leave the last row lit
+}
+
+void displayResume()
+{
+  if (refreshTimer)
+    timerAlarmEnable(refreshTimer);
+}
+
 void displayStop()
 {
   if (refreshTimer)
@@ -58,6 +71,9 @@ void displayStop()
 //  Type commands into the serial monitor (115200 baud) to try panel settings
 //  live. Once something looks right, copy the values into Config.h.
 // ============================================================================
+
+// The last 5-second refresh report, for the web dashboard.
+static DisplayStats lastStats;
 
 static void printSettings()
 {
@@ -80,12 +96,26 @@ static void printStats()
 
   // Each interrupt sends one colour bit-plane; a full image needs
   // PxMATRIX_COLOR_DEPTH of them.
+  lastStats.refreshPerSec = count * 1000UL / windowMs;
+  lastStats.avgUs = total / count;
+  lastStats.maxUs = maxUs;
+  lastStats.cpuPercent = total / 10UL / windowMs;
+  lastStats.imagesPerSec = lastStats.refreshPerSec / PxMATRIX_COLOR_DEPTH;
+
   Serial.printf("refresh: %lu/s, avg %lu us, max %lu us, %lu%% of CPU, %lu full images/s\n",
-                (unsigned long)(count * 1000UL / windowMs),
-                (unsigned long)(total / count),
-                (unsigned long)maxUs,
-                (unsigned long)(total / 10UL / windowMs),
-                (unsigned long)(count * 1000UL / windowMs / PxMATRIX_COLOR_DEPTH));
+                (unsigned long)lastStats.refreshPerSec, (unsigned long)lastStats.avgUs,
+                (unsigned long)lastStats.maxUs, (unsigned long)lastStats.cpuPercent,
+                (unsigned long)lastStats.imagesPerSec);
+}
+
+DisplayStats displayStats()
+{
+  return lastStats;
+}
+
+void displaySetBrightness(uint8_t brightness)
+{
+  display.setBrightness(brightness);
 }
 
 static void runCommand(char *line)

@@ -3,7 +3,7 @@
 
 Timezone localTime;
 
-void syncTime()
+void syncTime(const char *timezone)
 {
   setDebug(INFO);
   waitForSync();
@@ -13,7 +13,7 @@ void syncTime()
 
   // The timezone rules are looked up online. If that fails, fall back to
   // the rules in Config.h rather than silently showing UTC.
-  if (!localTime.setLocation(F(CLOCK_TIMEZONE)))
+  if (!localTime.setLocation(timezone))
   {
     Serial.println(F("Timezone lookup failed, using fallback rules"));
     localTime.setPosix(F(CLOCK_TIMEZONE_FALLBACK));
@@ -21,4 +21,16 @@ void syncTime()
 
   Serial.print(F("Time in your set timezone: "));
   Serial.println(localTime.dateTime());
+}
+
+bool setTimezone(const char *timezone)
+{
+  // A failed lookup leaves the current rules in place.
+  if (localTime.setLocation(timezone))
+  {
+    Serial.printf("Timezone now %s: %s\n", timezone, localTime.dateTime().c_str());
+    return true;
+  }
+  Serial.printf("Timezone lookup for %s failed\n", timezone);
+  return false;
 }

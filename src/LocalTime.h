@@ -8,5 +8,10 @@
 
 extern Timezone localTime;
 
-// Block until NTP has synced, then set the local timezone from Config.h.
-void syncTime();
+// Block until NTP has synced, then set the local timezone (an Olson name
+// like "Europe/London").
+void syncTime(const char *timezone);
+
+// Change the timezone while running. The rules are looked up online; returns
+// false (and keeps the current timezone) if that fails.
+bool setTimezone(const char *timezone);

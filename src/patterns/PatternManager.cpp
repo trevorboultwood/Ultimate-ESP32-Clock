@@ -61,7 +61,31 @@ int PatternManager::find(const char *name) const
 
 void PatternManager::next()
 {
-  select(index_ + 1);
+  if (queued_ >= 0)
+  {
+    int index = queued_;
+    queued_ = -1;
+    select(index);
+    return;
+  }
+
+  // The next enabled pattern after the current one.
+  for (int step = 1; step <= playlistLength; step++)
+  {
+    int index = (index_ + step) % playlistLength;
+    if (isEnabled(index))
+    {
+      select(index);
+      return;
+    }
+  }
+  select(index_ + 1); // none enabled: just carry on in order
+}
+
+void PatternManager::showNext(int index)
+{
+  if (index >= 0 && index < playlistLength)
+    queued_ = index;
 }
 
 void PatternManager::previous()
@@ -98,8 +122,8 @@ void PatternManager::update()
 
   if (now - fpsStartMs_ >= 5000)
   {
-    Serial.printf("patterns: %lu frames/s (%s)\n",
-                  (unsigned long)(fpsFrames_ * 1000UL / (now - fpsStartMs_)), current().name());
+    lastFps_ = fpsFrames_ * 1000UL / (now - fpsStartMs_);
+    Serial.printf("patterns: %lu frames/s (%s)\n", (unsigned long)lastFps_, current().name());
     fpsFrames_ = 0;
     fpsStartMs_ = now;
   }
