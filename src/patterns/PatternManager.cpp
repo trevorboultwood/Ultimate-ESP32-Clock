@@ -18,8 +18,13 @@ static CaleidoscopePattern caleidoscopePattern;
 static AnalogClockPattern analogClockPattern;
 static PlasmaCaleidoscopePattern plasmaCaleidoscopePattern;
 static NoisePattern noisePattern;
+static SnowPattern snowPattern;
+static SandPattern sandPattern;
+static LifePattern lifePattern;
+static DigitalRainPattern digitalRainPattern;
 
-// The order patterns are shown in.
+// The order patterns are shown in. New patterns go at the end: the
+// dashboard's on/off settings are saved by position.
 static Pattern *const playlist[] = {
     &radarPattern,
     &driftPattern,
@@ -33,6 +38,10 @@ static Pattern *const playlist[] = {
     &analogClockPattern,
     &plasmaCaleidoscopePattern,
     &noisePattern,
+    &snowPattern,
+    &sandPattern,
+    &lifePattern,
+    &digitalRainPattern,
 };
 static const int playlistLength = sizeof(playlist) / sizeof(playlist[0]);
 

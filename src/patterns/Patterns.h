@@ -198,6 +198,86 @@ private:
   int16_t dz_ = 0;
 };
 
+// Snow drifting down and settling on top of the digits.
+class SnowPattern : public Pattern
+{
+public:
+  const char *name() const override { return "Snow"; }
+  void start() override;
+  void draw() override;
+
+private:
+  struct Flake
+  {
+    float x, y, speed, phase;
+  };
+  static const int FLAKES = 110;
+
+  bool isFree(int x, int y) const;
+  void respawn(Flake &f, bool anywhere);
+
+  Flake flakes_[FLAKES];
+  uint8_t settled_[MATRIX_WIDTH][MATRIX_HEIGHT] = {}; // brightness, 0 = none
+  uint32_t frame_ = 0;
+};
+
+// Falling sand that piles up around the digits, then drains away.
+class SandPattern : public Pattern
+{
+public:
+  const char *name() const override { return "Sand"; }
+  void start() override;
+  void draw() override;
+
+private:
+  bool isFree(int x, int y) const;
+  void step();
+
+  uint8_t grid_[MATRIX_WIDTH][MATRIX_HEIGHT] = {}; // palette index, 0 = empty
+  float pourX_ = 0;
+  float pourDir_ = 0.35f;
+  uint8_t hue_ = 0;
+  bool draining_ = false;
+  bool leftToRight_ = false;
+};
+
+// Game of Life where the digits are permanently living cells.
+class LifePattern : public Pattern
+{
+public:
+  const char *name() const override { return "Life"; }
+  void start() override;
+  void draw() override;
+
+private:
+  bool alive(int x, int y) const;
+  void seed(int cells);
+  void generation();
+
+  uint8_t age_[MATRIX_WIDTH][MATRIX_HEIGHT] = {}; // generations alive, 0 = dead
+  uint32_t frame_ = 0;
+  int lastPopulation_ = 0;
+  int stableGenerations_ = 0;
+};
+
+// Green digital rain that flows round the digits.
+class DigitalRainPattern : public Pattern
+{
+public:
+  const char *name() const override { return "Digital rain"; }
+  void start() override;
+  void draw() override;
+
+private:
+  struct Drop
+  {
+    float y = 0, speed = 0;
+    int8_t x = 0, side = 1;
+    bool active = false;
+  };
+  Drop drops_[48];
+};
+
 // Analogue clock face. Takes over the whole screen.
 class AnalogClockPattern : public Pattern
 {
