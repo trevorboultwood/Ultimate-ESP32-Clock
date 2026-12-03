@@ -79,5 +79,10 @@ constexpr bool FORCE_REFRESH = true;
 // ---- Animation timing -------------------------------------------------------
 // Time between frames of the falling-block clock animation.
 constexpr uint32_t TETRIS_FRAME_MS = 50;
-// Background patterns pick a new random palette after this many frames.
+// Time between frames of the background patterns (33 ms = 30 fps). A steady
+// pace looks smoother than drawing as fast as possible, which varies with
+// each pattern, and leaves time to spare. The emulator uses it too.
+constexpr uint32_t PATTERN_FRAME_MS = 33;
+// Background patterns pick a new random palette after this many frames
+// (512 frames at 30 fps = about 17 seconds).
 constexpr uint16_t PALETTE_CHANGE_FRAMES = 512;

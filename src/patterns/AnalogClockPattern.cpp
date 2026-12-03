@@ -48,10 +48,23 @@ void AnalogClockPattern::start()
   clockMask.clear();
   effects.ClearFrame();
   effects.ShowFrameComplete();
+  needsDraw_ = true;
 }
 
 void AnalogClockPattern::draw()
 {
+  // The hands only move once a second, so only redraw then. (This used to
+  // redraw every frame and then delay(100), which stalled the whole loop.)
+  byte hours = localTime.hour();
+  byte minutes = localTime.minute();
+  byte seconds = localTime.second();
+  if (!needsDraw_ && seconds == previousSecond_)
+    return;
+  needsDraw_ = false;
+
+  if (hours > 12)
+    hours -= 12;
+
   display.drawCircle(CX, CY, 31, Colors::CYAN);
 
   display.setTextColor(Colors::BLUE);
@@ -63,13 +76,6 @@ void AnalogClockPattern::draw()
   display.print("3");
   display.setCursor(30, 54);
   display.print("6");
-
-  // Read the time straight from ezTime, in the configured timezone.
-  byte hours = localTime.hour();
-  byte minutes = localTime.minute();
-  byte seconds = localTime.second();
-  if (hours > 12)
-    hours -= 12;
 
   // Erase the old hands, then draw the new ones.
   drawHands(previousHour_, previousMinute_, previousSecond_,
@@ -88,5 +94,4 @@ void AnalogClockPattern::draw()
   previousHour_ = hours;
   previousMinute_ = minutes;
   previousSecond_ = seconds;
-  delay(100);
 }

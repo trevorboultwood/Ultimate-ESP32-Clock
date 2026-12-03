@@ -30,7 +30,7 @@ namespace
   struct Options
   {
     const char *pattern = nullptr;
-    int fps = 60;
+    int fps = 1000 / PATTERN_FRAME_MS; // same pace as the clock
     int scale = 12; // window pixels per LED
     bool showClock = false;
     int autoAdvanceSeconds = 0;
@@ -46,7 +46,7 @@ namespace
         "  pattern            Name or number of the pattern to start on (see --list)\n"
         "  --list             List the patterns and exit\n"
         "  --clock            Show the time over the pattern, like the real clock\n"
-        "  --fps N            Frames per second (default 60)\n"
+        "  --fps N            Frames per second (default: the clock's, from Config.h)\n"
         "  --scale N          Window pixels per LED (default 12)\n"
         "  --auto N           Move to the next pattern every N seconds\n"
         "  --screenshot FILE  Run without a window, save a .bmp after --frames, exit\n"

@@ -21,7 +21,12 @@ public:
   int count() const;
   int index() const { return index_; }
 
-  // Draw one frame of the current pattern. Also changes palette now and then.
+  // Call every loop(): draws the next frame once PATTERN_FRAME_MS has passed,
+  // and prints the frame rate actually achieved every 5 seconds.
+  void update();
+
+  // Draw one frame of the current pattern right now. Also changes palette
+  // now and then. (The emulator paces frames itself and calls this.)
   void drawFrame();
 
   Pattern &current();
@@ -31,6 +36,9 @@ private:
   // Starts on the cube, so the first next() lands on the caleidoscope.
   int index_ = 7;
   uint16_t frames_ = 0;
+  uint32_t lastFrameMs_ = 0;
+  uint32_t fpsFrames_ = 0;
+  uint32_t fpsStartMs_ = 0;
 };
 
 extern PatternManager patterns;

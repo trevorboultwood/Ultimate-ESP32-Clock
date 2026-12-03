@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
@@ -51,6 +52,12 @@ public:
   template <typename T>
   void println(const T &value) { std::cout << value << std::endl; }
   void println() { std::cout << std::endl; }
+  template <typename... Args>
+  void printf(const char *format, Args... args)
+  {
+    std::printf(format, args...);
+    std::fflush(stdout);
+  }
 };
 
 extern SerialPort Serial;

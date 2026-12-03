@@ -61,18 +61,21 @@ The window title shows the pattern name and frame rate.
 | Option              | Does                                                   |
 |---------------------|--------------------------------------------------------|
 | `--clock`           | Start with the time shown                              |
-| `--fps N`           | Frame rate (default 60)                                |
+| `--fps N`           | Frame rate (default: the clock's 30, from `Config.h`)  |
 | `--scale N`         | Window pixels per LED (default 12)                     |
 | `--auto N`          | Move to the next pattern every N seconds               |
 | `--screenshot FILE` | Run without a window, save a `.bmp` and exit           |
 | `--frames N`        | Frames to run before that screenshot (default 120)     |
 
-## Speed is not the ESP32's speed
+## Speed
 
 Some patterns move one step per frame rather than per millisecond (Cube,
 Snake, Plasma...), so how fast they look depends on the frame rate. The
-emulator runs at a steady 60 fps by default; the real clock runs as fast as
-the ESP32 manages. Use `--fps` to get closer to what you see on the panel.
+clock draws patterns at a steady `PATTERN_FRAME_MS` (30 fps) and the
+emulator uses the same pace, so they match - as long as the ESP32 keeps
+up. The clock prints `patterns: N frames/s` over serial every 5 seconds; if
+a heavy pattern shows fewer than 30 there, it will run slower on the panel
+than in the emulator.
 
 ## Adding a pattern
 

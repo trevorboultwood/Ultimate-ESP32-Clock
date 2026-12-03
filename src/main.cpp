@@ -61,5 +61,5 @@ void loop()
       tetrisClock.outlineDigits();
   }
 
-  patterns.drawFrame();
+  patterns.update();
 }

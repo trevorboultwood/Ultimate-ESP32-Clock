@@ -211,4 +211,5 @@ private:
   byte previousHour_ = 0;
   byte previousMinute_ = 0;
   byte previousSecond_ = 0;
+  bool needsDraw_ = true; // draw straight away after start()
 };
