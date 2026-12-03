@@ -38,8 +38,21 @@ public:
   bool twelveHour() const { return twelveHour_; }
 
   // Drop the digits in again within a second, as if the minute had changed
-  // (e.g. after a timezone change, or to show a chosen pattern now).
+  // (e.g. after a timezone change).
   void replay();
+
+  // Put the current digits in place immediately, skipping the fall (and
+  // finishing one that's in progress). Only the digit pixels are drawn, so
+  // the pattern behind them keeps running.
+  void finishNow();
+
+  // For the next `ms`, a minute change updates the digits in place with
+  // finishNow() instead of the fall, and doesn't move to the next pattern.
+  void quietFor(uint32_t ms);
+
+  // True once after finishNow() redrew the digits (the caller may need to
+  // outline them again).
+  bool takeRedrawn();
 
   // Redraw the digits as white outlines with black centres, so a busy
   // background shows through them.
@@ -49,6 +62,7 @@ private:
   void refreshTime();
   void drawColon();
   void copyFrameToDisplay();
+  bool drawFrameOffscreen();
   int digitsX() const;
 
   // Animation frames are built here off-screen, then copied to the panel in
@@ -67,7 +81,10 @@ private:
   bool introMode_ = true;
   bool finished_ = false;
   bool justFinished_ = false;
+  bool redrawn_ = false;
   bool showColon_ = true;
+  uint32_t quietStartMs_ = 0;
+  uint32_t quietMs_ = 0; // 0 = not quiet
   uint32_t lastFrameMs_ = 0;
   uint32_t lastTickMs_ = 0;
   String lastTime_;

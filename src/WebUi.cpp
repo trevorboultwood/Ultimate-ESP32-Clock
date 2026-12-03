@@ -153,7 +153,7 @@ static void handleSettings()
   sendResult(true);
 }
 
-// ?pattern=N: drop the digits in and start that pattern, like a new minute.
+// ?pattern=N: switch to that pattern now (loop() does the switch).
 static void handleShow()
 {
   if (!authorised())
@@ -165,8 +165,7 @@ static void handleShow()
     sendResult(false, "No such pattern");
     return;
   }
-  patterns.showNext(index);
-  tetrisClock.replay();
+  patterns.requestShow(index);
   sendResult(true);
 }
 

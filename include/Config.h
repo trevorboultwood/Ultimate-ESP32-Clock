@@ -91,6 +91,10 @@ constexpr uint32_t TETRIS_FRAME_MS = 50;
 // pace looks smoother than drawing as fast as possible, which varies with
 // each pattern, and leaves time to spare. The emulator uses it too.
 constexpr uint32_t PATTERN_FRAME_MS = 33;
+// After "Show" on the dashboard, a minute change within this long updates
+// the digits in place and keeps the chosen pattern, instead of the falling
+// blocks and the next pattern.
+constexpr uint32_t SHOW_PATTERN_HOLD_MS = 20000;
 // Background patterns pick a new random palette after this many frames
 // (512 frames at 30 fps = about 17 seconds).
 constexpr uint16_t PALETTE_CHANGE_FRAMES = 512;

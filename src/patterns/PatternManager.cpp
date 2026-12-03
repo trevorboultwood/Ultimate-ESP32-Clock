@@ -61,14 +61,6 @@ int PatternManager::find(const char *name) const
 
 void PatternManager::next()
 {
-  if (queued_ >= 0)
-  {
-    int index = queued_;
-    queued_ = -1;
-    select(index);
-    return;
-  }
-
   // The next enabled pattern after the current one.
   for (int step = 1; step <= playlistLength; step++)
   {
@@ -82,10 +74,17 @@ void PatternManager::next()
   select(index_ + 1); // none enabled: just carry on in order
 }
 
-void PatternManager::showNext(int index)
+void PatternManager::requestShow(int index)
 {
   if (index >= 0 && index < playlistLength)
-    queued_ = index;
+    requested_ = index;
+}
+
+int PatternManager::takeRequest()
+{
+  int index = requested_;
+  requested_ = -1;
+  return index;
 }
 
 void PatternManager::previous()

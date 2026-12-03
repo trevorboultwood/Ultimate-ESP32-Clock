@@ -121,7 +121,14 @@ void TetrisClock::refreshTime()
     Serial.println(time);
     lastTime_ = time;
     digits_.setTime(time, FORCE_REFRESH);
-    finished_ = false; // start the falling-block animation
+
+    // Just after "Show" on the dashboard: update the digits in place, so
+    // the chosen pattern keeps running. Otherwise, the falling blocks.
+    // (Subtraction keeps this right when millis() wraps.)
+    if (millis() - quietStartMs_ < quietMs_)
+      finishNow();
+    else
+      finished_ = false; // start the falling-block animation
   }
 }
 
@@ -132,8 +139,20 @@ void TetrisClock::animate()
     return;
   lastFrameMs_ = now;
 
-  // Each frame is drawn from scratch, off-screen. Clearing the mask too means
-  // that once the animation finishes, the mask holds exactly the final digits.
+  bool done = drawFrameOffscreen();
+  copyFrameToDisplay();
+
+  finished_ = done;
+  if (done && !introMode_)
+    justFinished_ = true;
+}
+
+// Draws the next animation step into frame_ and rebuilds clockMask from it.
+// Returns true once everything has landed.
+bool TetrisClock::drawFrameOffscreen()
+{
+  // Each frame is drawn from scratch. Clearing the mask too means that once
+  // the animation finishes, the mask holds exactly the final digits.
   frame_.fillScreen(0);
   clockMask.clear();
   gfx_.setTarget(frame_);
@@ -158,11 +177,55 @@ void TetrisClock::animate()
 
   // Back to drawing straight on the panel (colon blink, "Connecting").
   gfx_.setTarget(display);
-  copyFrameToDisplay();
+  return done;
+}
 
-  finished_ = done;
-  if (done && !introMode_)
-    justFinished_ = true;
+void TetrisClock::finishNow()
+{
+  if (introMode_ || lastTime_.isEmpty())
+    return;
+
+  // Restart the fall for the current time, then run every step at once,
+  // off-screen.
+  digits_.setTime(lastTime_, true);
+  if (twelveHour_)
+  {
+    amPmM_.setText("M", true);
+    amPmLetter_.setText(lastAmPm_.substring(0, 1), true);
+  }
+
+  static ClockMask before; // static: 4 KB is a lot for the loop task's stack
+  before = clockMask;
+
+  bool done = false;
+  for (int step = 0; step < 2000 && !done; step++)
+    done = drawFrameOffscreen();
+
+  // Copy only the digits, old and new: new digit pixels appear, old ones go
+  // black (the pattern paints over them on its next frame, now that they're
+  // no longer masked), and the rest of the pattern is left alone.
+  const uint16_t *pixels = frame_.getBuffer();
+  for (int y = 0; y < MATRIX_HEIGHT; y++)
+    for (int x = 0; x < MATRIX_WIDTH; x++)
+      if (clockMask.contains(x, y) || before.contains(x, y))
+        display.drawPixel(x, y, pixels[y * MATRIX_WIDTH + x]);
+
+  finished_ = true;
+  justFinished_ = false; // the pattern doesn't change
+  redrawn_ = true;
+}
+
+void TetrisClock::quietFor(uint32_t ms)
+{
+  quietStartMs_ = millis();
+  quietMs_ = ms;
+}
+
+bool TetrisClock::takeRedrawn()
+{
+  bool result = redrawn_;
+  redrawn_ = false;
+  return result;
 }
 
 // Every pixel goes straight from its old colour to its new one, so the panel

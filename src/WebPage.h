@@ -89,7 +89,7 @@ static const char WEB_PAGE[] PROGMEM = R"html(<!doctype html>
   <section>
     <h2>Patterns</h2>
     <div id="patterns"></div>
-    <p class="note">Ticked patterns take turns, one per minute. "Show" drops the time in and starts that pattern now.</p>
+    <p class="note">Ticked patterns take turns, one per minute. "Show" switches to that pattern now and keeps it through the next minute if that's less than 20 seconds away.</p>
   </section>
 
   <section>

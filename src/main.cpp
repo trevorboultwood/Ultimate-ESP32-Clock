@@ -57,6 +57,24 @@ void loop()
   // Once a second: check the time and blink the colon.
   tetrisClock.update(patterns.current().showsColon());
 
+  // "Show" on the dashboard: switch pattern now, with the digits put straight
+  // in place (no fall). If the minute changes soon after, keep this pattern
+  // and just update the digits, so it gets a fair showing.
+  int requested = patterns.takeRequest();
+  if (requested >= 0)
+  {
+    tetrisClock.finishNow();
+    tetrisClock.quietFor(SHOW_PATTERN_HOLD_MS);
+    tetrisClock.takeRedrawn(); // outlined below instead
+    patterns.select(requested);
+    if (patterns.current().outlinesClock())
+      tetrisClock.outlineDigits();
+  }
+
+  // Digits updated in place (a quiet minute change): outline them again.
+  if (tetrisClock.takeRedrawn() && patterns.current().outlinesClock())
+    tetrisClock.outlineDigits();
+
   // A new minute: the digits fall into place before anything else is drawn.
   if (tetrisClock.isAnimating())
   {

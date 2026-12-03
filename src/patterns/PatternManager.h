@@ -8,12 +8,14 @@
 class PatternManager
 {
 public:
-  // Move on to the next enabled pattern (or the one queued with
-  // showNext()) and start it.
+  // Move on to the next enabled pattern and start it.
   void next();
 
-  // Make next() go to this pattern, whether or not it's enabled.
-  void showNext(int index);
+  // Ask for a pattern to be shown now (from the web dashboard). loop()
+  // picks it up with takeRequest(), so the switch happens between frames.
+  void requestShow(int index);
+  // The requested pattern index, once, or -1 if none.
+  int takeRequest();
 
   // Which patterns next() cycles through: bit i = pattern i. If none are
   // enabled, all are used.
@@ -54,7 +56,7 @@ private:
   uint32_t fpsStartMs_ = 0;
   uint32_t lastFps_ = 0;
   uint32_t enabled_ = 0xFFFFFFFF;
-  int queued_ = -1;
+  int requested_ = -1;
 };
 
 extern PatternManager patterns;
