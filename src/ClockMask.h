@@ -5,8 +5,6 @@
 
 #include "Config.h"
 
-class Adafruit_GFX;
-
 class ClockMask
 {
 public:
@@ -16,10 +14,6 @@ public:
 
   // True if (x, y) is part of the clock. Anything off-panel returns false.
   bool contains(int x, int y) const;
-
-  // Redraw the clock pixels as white outlines with black centres, so a busy
-  // background shows through them.
-  void drawOutline(Adafruit_GFX &target) const;
 
 private:
   static bool inBounds(int x, int y)

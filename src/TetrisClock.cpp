@@ -1,7 +1,9 @@
 #include "TetrisClock.h"
 #include "ClockMask.h"
 #include "Config.h"
+#include "DigitTheme.h"
 #include "Display.h"
+#include "Effects.h"
 #include "LocalTime.h"
 
 TetrisClock tetrisClock;
@@ -56,6 +58,9 @@ void TetrisClock::playIntro(const char *text)
 
 void TetrisClock::update(bool colonAllowed)
 {
+  if (fallDue())
+    startFall();
+
   uint32_t now = millis();
   // Written as a subtraction so it keeps working when millis() wraps
   // around after ~49 days.
@@ -128,23 +133,160 @@ void TetrisClock::refreshTime()
     if (millis() - quietStartMs_ < quietMs_)
       finishNow();
     else
-      finished_ = false; // start the falling-block animation
+    {
+      // Fade the pattern out first; update() starts the fall once it's dark.
+      effects.fadeOut(FADE_OUT_FRAMES);
+      fallPending_ = true;
+      fallRequestMs_ = millis();
+    }
   }
+}
+
+bool TetrisClock::fallDue() const
+{
+  return fallPending_ && millis() - fallRequestMs_ >= FADE_OUT_FRAMES * PATTERN_FRAME_MS;
+}
+
+void TetrisClock::startFall()
+{
+  fallPending_ = false;
+  digitPainter.newMinute(); // Shuffle theme: pick this minute's look
+  if (style_ == ClockStyle::Sand && !introMode_)
+    startSand();
+  finished_ = false; // start the animation
+}
+
+void TetrisClock::setStyle(ClockStyle style)
+{
+  style_ = style;
 }
 
 void TetrisClock::animate()
 {
   uint32_t now = millis();
-  if (now - lastFrameMs_ < TETRIS_FRAME_MS)
+  if (now - lastFrameMs_ < (sandActive_ ? SAND_FRAME_MS : TETRIS_FRAME_MS))
     return;
   lastFrameMs_ = now;
 
-  bool done = drawFrameOffscreen();
-  copyFrameToDisplay();
+  bool done;
+  if (sandActive_)
+    done = stepSand();
+  else
+  {
+    done = drawFrameOffscreen();
+    copyFrameToDisplay();
+  }
 
+  if (done)
+  {
+    stopSand();
+    rememberShown();
+  }
   finished_ = done;
   if (done && !introMode_)
     justFinished_ = true;
+}
+
+// ---- Sand clock face ------------------------------------------------------------
+
+// Which pixels make up the digits on screen now, with their colours - they
+// become the grains that crumble away at the next minute.
+void TetrisClock::rememberShown()
+{
+  shown_.clear();
+  const uint16_t *pixels = frame_.getBuffer();
+  for (int y = 0; y < MATRIX_HEIGHT; y++)
+    for (int x = 0; x < MATRIX_WIDTH; x++)
+      if (clockMask.contains(x, y))
+        shown_.push_back({(uint8_t)x, (uint8_t)y, pixels[y * MATRIX_WIDTH + x]});
+}
+
+void TetrisClock::startSand()
+{
+  // Where everything has to end up: run the falling blocks to the end
+  // off-screen. That leaves the final digits in frame_ and clockMask.
+  bool done = false;
+  for (int step = 0; step < 2000 && !done; step++)
+    done = drawFrameOffscreen();
+
+  // The old digits crumble first, in a random order...
+  oldGrains_.clear();
+  for (const Pixel &p : shown_)
+    oldGrains_.push_back({p.x, p.y, p.color, (float)p.y, 0, (int16_t)random(0, 14), false});
+
+  // ...then the new time pours in, filling each digit from the bottom up.
+  newGrains_.clear();
+  const uint16_t *pixels = frame_.getBuffer();
+  for (int y = 0; y < MATRIX_HEIGHT; y++)
+    for (int x = 0; x < MATRIX_WIDTH; x++)
+      if (clockMask.contains(x, y))
+      {
+        int16_t delay = 16 + (MATRIX_HEIGHT - y) + random(0, 3);
+        newGrains_.push_back({(uint8_t)x, (uint8_t)y, pixels[y * MATRIX_WIDTH + x], -1.0f - random(0, 6), 0,
+                              delay, false});
+      }
+
+  sandActive_ = true;
+}
+
+// One frame of the sand animation. Returns true once it's all settled.
+bool TetrisClock::stepSand()
+{
+  frame_.fillScreen(0);
+  bool busy = false;
+
+  for (Grain &g : oldGrains_)
+  {
+    if (g.done)
+      continue;
+    if (g.delay > 0)
+      g.delay--;
+    else
+    {
+      g.speed += 0.22f;
+      g.y += g.speed;
+    }
+    if (g.y >= MATRIX_HEIGHT)
+    {
+      g.done = true;
+      continue;
+    }
+    frame_.drawPixel(g.x, (int)g.y, g.color);
+    busy = true;
+  }
+
+  for (Grain &g : newGrains_)
+  {
+    if (!g.done)
+    {
+      busy = true;
+      if (g.delay > 0)
+      {
+        g.delay--;
+        continue;
+      }
+      g.speed += 0.16f;
+      g.y += g.speed;
+      if (g.y >= g.target)
+      {
+        g.y = g.target;
+        g.done = true;
+      }
+    }
+    if (g.y >= 0)
+      frame_.drawPixel(g.x, (int)g.y, g.color);
+  }
+
+  copyFrameToDisplay();
+  return !busy;
+}
+
+void TetrisClock::stopSand()
+{
+  sandActive_ = false;
+  // Give the memory back until the next minute.
+  std::vector<Grain>().swap(oldGrains_);
+  std::vector<Grain>().swap(newGrains_);
 }
 
 // Draws the next animation step into frame_ and rebuilds clockMask from it.
@@ -184,6 +326,8 @@ void TetrisClock::finishNow()
 {
   if (introMode_ || lastTime_.isEmpty())
     return;
+  stopSand();           // in case the sand was mid-pour...
+  fallPending_ = false; // ...or a fall was about to start
 
   // Restart the fall for the current time, then run every step at once,
   // off-screen.
@@ -208,8 +352,9 @@ void TetrisClock::finishNow()
   for (int y = 0; y < MATRIX_HEIGHT; y++)
     for (int x = 0; x < MATRIX_WIDTH; x++)
       if (clockMask.contains(x, y) || before.contains(x, y))
-        display.drawPixel(x, y, pixels[y * MATRIX_WIDTH + x]);
+        drawThemed(x, y, pixels[y * MATRIX_WIDTH + x]);
 
+  rememberShown();
   finished_ = true;
   justFinished_ = false; // the pattern doesn't change
   redrawn_ = true;
@@ -236,7 +381,22 @@ void TetrisClock::copyFrameToDisplay()
   const uint16_t *pixels = frame_.getBuffer();
   for (int y = 0; y < MATRIX_HEIGHT; y++)
     for (int x = 0; x < MATRIX_WIDTH; x++)
-      display.drawPixel(x, y, pixels[y * MATRIX_WIDTH + x]);
+      drawThemed(x, y, pixels[y * MATRIX_WIDTH + x]);
+}
+
+// A pixel of the clock frame onto the panel, in the digit colour theme.
+// Black (the background) stays black.
+void TetrisClock::drawThemed(int x, int y, uint16_t rgb565)
+{
+  if (rgb565 == 0)
+  {
+    display.drawPixel(x, y, 0);
+    return;
+  }
+  uint8_t r = (rgb565 >> 11) & 0x1F, g = (rgb565 >> 5) & 0x3F, b = rgb565 & 0x1F;
+  CRGB original((r << 3) | (r >> 2), (g << 2) | (g >> 4), (b << 3) | (b >> 2));
+  CRGB c = digitPainter.colourAt(x, y, original);
+  display.drawPixelRGB888(x, y, c.r, c.g, c.b);
 }
 
 bool TetrisClock::takeJustFinished()
@@ -255,7 +415,3 @@ void TetrisClock::drawColon()
   digits_.drawColon(digitsX(), y, colour);
 }
 
-void TetrisClock::outlineDigits()
-{
-  clockMask.drawOutline(display);
-}

@@ -1,5 +1,6 @@
 #include "WebUi.h"
 #include "Config.h"
+#include "DigitTheme.h"
 #include "Display.h"
 #include "LocalTime.h"
 #include "Renderer.h"
@@ -94,6 +95,20 @@ static void handleState()
   json += settings.twelveHour ? "true" : "false";
   json += ",\"timezone\":";
   appendJsonString(json, settings.timezone);
+  json += ",\"clockStyle\":" + String(settings.clockStyle);
+  json += ",\"digitTheme\":" + String(settings.digitTheme);
+  char colour[8];
+  snprintf(colour, sizeof(colour), "#%06lX", (unsigned long)(settings.digitColour & 0xFFFFFF));
+  json += ",\"digitColour\":";
+  appendJsonString(json, colour);
+  json += ",\"themes\":[";
+  for (int i = 0; i < (int)DigitTheme::Count; i++)
+  {
+    if (i)
+      json += ',';
+    appendJsonString(json, DigitPainter::name((DigitTheme)i));
+  }
+  json += ']';
   json += ",\"latitude\":" + String(settings.latitude, 4);
   json += ",\"longitude\":" + String(settings.longitude, 4);
 
@@ -160,6 +175,33 @@ static void handleSettings()
   {
     settings.twelveHour = server.arg("twelveHour") == "1";
     tetrisClock.setTwelveHour(settings.twelveHour);
+  }
+
+  if (server.hasArg("clockStyle"))
+  {
+    settings.clockStyle = server.arg("clockStyle") == "1" ? 1 : 0;
+    tetrisClock.setStyle((ClockStyle)settings.clockStyle); // from the next minute
+  }
+
+  if (server.hasArg("digitTheme"))
+  {
+    int theme = server.arg("digitTheme").toInt();
+    if (theme < 0 || theme >= (int)DigitTheme::Count)
+    {
+      sendResult(false, "No such theme");
+      return;
+    }
+    settings.digitTheme = theme;
+    digitPainter.setTheme((DigitTheme)theme);
+  }
+
+  if (server.hasArg("digitColour"))
+  {
+    // "#rrggbb" from the colour picker.
+    String hex = server.arg("digitColour");
+    hex.replace("#", "");
+    settings.digitColour = strtoul(hex.c_str(), nullptr, 16) & 0xFFFFFF;
+    digitPainter.setColour(CRGB(settings.digitColour));
   }
 
   if (server.hasArg("patterns"))

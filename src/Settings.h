@@ -12,6 +12,9 @@ struct Settings
   uint32_t enabledPatterns; // bit i = pattern i is in the rotation
   float latitude;           // for the Sky pattern and the weather
   float longitude;
+  uint8_t clockStyle;       // ClockStyle: 0 falling blocks, 1 sand
+  uint8_t digitTheme;       // DigitTheme
+  uint32_t digitColour;     // 0xRRGGBB, for the "Colour" theme
 };
 
 extern Settings settings;

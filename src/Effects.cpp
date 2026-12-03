@@ -11,17 +11,72 @@ Effects effects;
 
 void Effects::ShowFrame()
 {
+  // How far through the current transition, 0-255.
+  uint8_t amount = 255;
+  if (fade_ != Fade::None && fadeFrames_)
+    amount = fadeStep_ >= fadeFrames_ ? 255 : fadeStep_ * 255 / fadeFrames_;
+
   for (int y = 0; y < MATRIX_HEIGHT; y++)
   {
     for (int x = 0; x < MATRIX_WIDTH; x++)
     {
-      if (!clockMask.contains(x, y))
+      if (clockMask.contains(x, y))
+        continue;
+      uint16_t i = XY(x, y);
+      CRGB c = leds[i];
+      switch (fade_)
       {
-        const CRGB &led = leds[XY(x, y)];
-        display.drawPixelRGB888(x, y, led.r, led.g, led.b);
+      case Fade::None:
+        break;
+      case Fade::In:
+        c.nscale8(amount);
+        break;
+      case Fade::Out:
+        c.nscale8(255 - amount);
+        break;
+      case Fade::Cross:
+        c = blend(from_[i], c, amount);
+        break;
       }
+      display.drawPixelRGB888(x, y, c.r, c.g, c.b);
     }
   }
+
+  // Step the transition on. A fade out stays black until something else
+  // (a fade in or crossfade) replaces it.
+  if (fade_ != Fade::None && fadeStep_ < fadeFrames_)
+    fadeStep_++;
+  else if (fade_ == Fade::In || fade_ == Fade::Cross)
+    fade_ = Fade::None;
+}
+
+// ---- Transitions ------------------------------------------------------------
+
+void Effects::crossfadeFromCurrent(uint16_t frames)
+{
+  if (!from_)
+    from_ = (CRGB *)malloc(sizeof(leds));
+  if (!from_)
+    return; // out of memory: just cut
+  memcpy(from_, leds, sizeof(leds));
+  startFade(Fade::Cross, frames);
+}
+
+void Effects::fadeIn(uint16_t frames)
+{
+  startFade(Fade::In, frames);
+}
+
+void Effects::fadeOut(uint16_t frames)
+{
+  startFade(Fade::Out, frames);
+}
+
+void Effects::startFade(Fade fade, uint16_t frames)
+{
+  fade_ = fade;
+  fadeFrames_ = frames;
+  fadeStep_ = 0;
 }
 
 void Effects::ShowFrameComplete()

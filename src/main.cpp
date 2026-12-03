@@ -18,7 +18,9 @@
 #include <Arduino.h>
 
 #include "Config.h"
+#include "DigitTheme.h"
 #include "Display.h"
+#include "Effects.h"
 #include "LocalTime.h"
 #include "Ota.h"
 #include "Renderer.h"
@@ -43,6 +45,9 @@ void setup()
   displaySetBrightness(settings.brightness);
   patterns.setEnabled(settings.enabledPatterns);
   tetrisClock.setTwelveHour(settings.twelveHour);
+  tetrisClock.setStyle((ClockStyle)settings.clockStyle);
+  digitPainter.setTheme((DigitTheme)settings.digitTheme);
+  digitPainter.setColour(CRGB(settings.digitColour));
   skyLocation = {settings.latitude, settings.longitude};
   weatherBegin();
 
@@ -91,15 +96,13 @@ void loop()
   {
     tetrisClock.finishNow();
     tetrisClock.quietFor(SHOW_PATTERN_HOLD_MS);
-    tetrisClock.takeRedrawn(); // outlined below instead
+    effects.crossfadeFromCurrent(CROSSFADE_FRAMES);
     patterns.select(requested);
-    if (patterns.current().outlinesClock())
-      tetrisClock.outlineDigits();
   }
 
-  // Digits updated in place (a quiet minute change): outline them again.
-  if (tetrisClock.takeRedrawn() && patterns.current().outlinesClock())
-    tetrisClock.outlineDigits();
+  // Digits redrawn in place: nothing more to do (the drawing task repaints
+  // them in the theme every frame), but clear the flag.
+  tetrisClock.takeRedrawn();
 
   // A new minute: the digits fall into place. Pattern drawing pauses
   // meanwhile (the drawing task checks isAnimating()).
@@ -113,7 +116,6 @@ void loop()
   if (tetrisClock.takeJustFinished())
   {
     patterns.next();
-    if (patterns.current().outlinesClock())
-      tetrisClock.outlineDigits();
+    effects.fadeIn(FADE_IN_FRAMES);
   }
 }

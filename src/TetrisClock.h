@@ -5,13 +5,25 @@
 // https://github.com/witnessmenow/WiFi-Tetris-Clock
 
 #include <TetrisMatrixDraw.h>
+#include <vector>
 #include "Config.h"
 #include "MaskedDisplay.h"
+
+// How a new minute arrives: Tetris blocks dropping into place, or the old
+// digits crumbling and the new time pouring in as sand.
+enum class ClockStyle : uint8_t
+{
+  Tetris = 0,
+  Sand = 1,
+};
 
 class TetrisClock
 {
 public:
   TetrisClock();
+
+  void setStyle(ClockStyle style);
+  ClockStyle style() const { return style_; }
 
   // Static "Connecting" message shown while waiting for the time.
   void showConnecting();
@@ -26,8 +38,9 @@ public:
 
   bool isAnimating() const { return !finished_; }
 
-  // True when update() has its once-a-second work to do.
-  bool updateDue() const { return millis() - lastTickMs_ >= 1000; }
+  // True when update() has its once-a-second work to do, or a minute
+  // change's fall is due to start (after the pattern has faded out).
+  bool updateDue() const { return millis() - lastTickMs_ >= 1000 || fallDue(); }
 
   // True when an animation just finished or the digits were redrawn, i.e.
   // takeJustFinished() / takeRedrawn() have something for loop().
@@ -57,20 +70,46 @@ public:
   // finishNow() instead of the fall, and doesn't move to the next pattern.
   void quietFor(uint32_t ms);
 
-  // True once after finishNow() redrew the digits (the caller may need to
-  // outline them again).
+  // True once after finishNow() redrew the digits.
   bool takeRedrawn();
-
-  // Redraw the digits as white outlines with black centres, so a busy
-  // background shows through them.
-  void outlineDigits();
 
 private:
   void refreshTime();
   void drawColon();
   void copyFrameToDisplay();
+  void drawThemed(int x, int y, uint16_t rgb565);
   bool drawFrameOffscreen();
   int digitsX() const;
+
+  // Sand clock face.
+  struct Pixel
+  {
+    uint8_t x, y;
+    uint16_t color;
+  };
+  struct Grain
+  {
+    uint8_t x, target; // column, and the row it settles on (new digits)
+    uint16_t color;
+    float y, speed;
+    int16_t delay; // frames before it starts falling
+    bool done;
+  };
+  bool fallDue() const;
+  void startFall();
+
+  bool fallPending_ = false; // the pattern is fading out before the fall
+  uint32_t fallRequestMs_ = 0;
+
+  void rememberShown();
+  void startSand();
+  bool stepSand();
+  void stopSand();
+
+  ClockStyle style_ = ClockStyle::Tetris;
+  bool sandActive_ = false;
+  std::vector<Pixel> shown_; // the digits on screen, which crumble next
+  std::vector<Grain> oldGrains_, newGrains_;
 
   // Animation frames are built here off-screen, then copied to the panel in
   // one pass. Clearing and redrawing the panel directly flickers, because

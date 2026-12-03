@@ -17,9 +17,9 @@ public:
   // Draw one frame. Called repeatedly from loop().
   virtual void draw() = 0;
 
-  // Draw the clock digits as outlines while this pattern runs
-  // (for busy, full-screen patterns).
-  virtual bool outlinesClock() const { return false; }
+  // Keep a dark one-pixel ring round the digits while this pattern runs, so
+  // the time stays readable over busy, full-screen patterns.
+  virtual bool needsHalo() const { return false; }
 
   // Whether the blinking colon should be drawn over this pattern.
   virtual bool showsColon() const { return true; }

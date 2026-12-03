@@ -1,5 +1,6 @@
 #include "Renderer.h"
 #include "Config.h"
+#include "DigitTheme.h"
 #include "TetrisClock.h"
 #include "patterns/PatternManager.h"
 
@@ -27,6 +28,9 @@ static void rendererTask(void *)
       if (!tetrisClock.isAnimating())
       {
         patterns.drawFrame();
+        // The digits in their colour theme (animated themes keep moving),
+        // with a dark ring round them over busy patterns.
+        digitPainter.paint(patterns.current().needsHalo());
         frames++;
       }
       xSemaphoreGive(lock);

@@ -95,10 +95,17 @@ constexpr bool FORCE_REFRESH = true;
 // ---- Animation timing -------------------------------------------------------
 // Time between frames of the falling-block clock animation.
 constexpr uint32_t TETRIS_FRAME_MS = 50;
+// ...and of the sand clock face (33 ms = 30 fps).
+constexpr uint32_t SAND_FRAME_MS = 33;
 // Time between frames of the background patterns (33 ms = 30 fps). A steady
 // pace looks smoother than drawing as fast as possible, which varies with
 // each pattern, and leaves time to spare. The emulator uses it too.
 constexpr uint32_t PATTERN_FRAME_MS = 33;
+// Transitions, in pattern frames (33 ms each): the pattern fades out before
+// the digits fall, the next one fades in after, and "Show" crossfades.
+constexpr uint16_t FADE_OUT_FRAMES = 12;  // 0.4 s
+constexpr uint16_t FADE_IN_FRAMES = 15;   // 0.5 s
+constexpr uint16_t CROSSFADE_FRAMES = 24; // 0.8 s
 // After "Show" on the dashboard, a minute change within this long updates
 // the digits in place and keeps the chosen pattern, instead of the falling
 // blocks and the next pattern.

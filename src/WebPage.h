@@ -75,6 +75,17 @@ static const char WEB_PAGE[] PROGMEM = R"html(<!doctype html>
       <div class="seg"><button id="h12">12 hour</button><button id="h24">24 hour</button></div>
     </div>
     <div class="row">
+      <span>Minute change</span>
+      <div class="seg"><button id="styleTetris">Falling blocks</button><button id="styleSand">Sand</button></div>
+    </div>
+    <div class="row">
+      <span>Digit colours</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="color" id="digitColour" hidden style="width:40px;height:32px;border:0;background:none;padding:0">
+        <select id="digitTheme" style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit"></select>
+      </div>
+    </div>
+    <div class="row">
       <input type="text" id="timezone" placeholder="Europe/London" list="zones" autocomplete="off" spellcheck="false">
       <button id="saveTimezone">Set timezone</button>
     </div>
@@ -145,6 +156,17 @@ function render() {
   $('version').textContent = state.firmware;
   $('h12').classList.toggle('on', state.twelveHour);
   $('h24').classList.toggle('on', !state.twelveHour);
+  $('styleTetris').classList.toggle('on', state.clockStyle === 0);
+  $('styleSand').classList.toggle('on', state.clockStyle === 1);
+
+  const themes = $('digitTheme');
+  if (themes.options.length !== state.themes.length) {
+    themes.innerHTML = '';
+    state.themes.forEach((name, i) => themes.add(new Option(name, i)));
+  }
+  if (document.activeElement !== themes) themes.value = state.digitTheme;
+  $('digitColour').hidden = state.themes[state.digitTheme] !== 'Colour';
+  if (document.activeElement !== $('digitColour')) $('digitColour').value = state.digitColour.toLowerCase();
 
   const w = state.weather;
   $('weather').textContent = w.valid
@@ -199,6 +221,14 @@ $('brightness').oninput = e => {
 };
 $('h12').onclick = () => post('/api/settings', { twelveHour:1 }).then(refresh);
 $('h24').onclick = () => post('/api/settings', { twelveHour:0 }).then(refresh);
+$('digitTheme').onchange = e => post('/api/settings', { digitTheme:e.target.value }).then(refresh);
+let colourTimer;
+$('digitColour').oninput = e => {
+  clearTimeout(colourTimer);
+  colourTimer = setTimeout(() => post('/api/settings', { digitColour:e.target.value }), 150);
+};
+$('styleTetris').onclick = () => post('/api/settings', { clockStyle:0 }).then(refresh);
+$('styleSand').onclick = () => post('/api/settings', { clockStyle:1 }).then(refresh);
 $('saveTimezone').onclick = () => {
   say($('displayMsg'), 'Looking up timezone…');
   post('/api/settings', { timezone:$('timezone').value }).then(r => {

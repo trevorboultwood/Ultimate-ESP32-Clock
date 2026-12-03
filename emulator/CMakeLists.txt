@@ -26,6 +26,7 @@ add_executable(clock-emulator
 
   # Firmware code, shared as-is with the ESP32 build.
   ${FIRMWARE}/src/ClockMask.cpp
+  ${FIRMWARE}/src/DigitTheme.cpp
   ${FIRMWARE}/src/Effects.cpp
   ${FIRMWARE}/src/MaskedDisplay.cpp
   ${FIRMWARE}/src/MatrixMath.cpp

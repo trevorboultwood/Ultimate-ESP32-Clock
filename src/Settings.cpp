@@ -18,6 +18,9 @@ void settingsLoad()
   settings.enabledPatterns = prefs.getULong("patterns", 0xFFFFFFFF);
   settings.latitude = prefs.getFloat("latitude", CLOCK_LATITUDE);
   settings.longitude = prefs.getFloat("longitude", CLOCK_LONGITUDE);
+  settings.clockStyle = prefs.getUChar("clockStyle", 0);
+  settings.digitTheme = prefs.getUChar("digitTheme", 0);
+  settings.digitColour = prefs.getULong("digitColour", 0xFF8C00); // orange
   prefs.end();
 }
 
@@ -35,6 +38,9 @@ void settingsSave()
   prefs.putULong("patterns", settings.enabledPatterns);
   prefs.putFloat("latitude", settings.latitude);
   prefs.putFloat("longitude", settings.longitude);
+  prefs.putUChar("clockStyle", settings.clockStyle);
+  prefs.putUChar("digitTheme", settings.digitTheme);
+  prefs.putULong("digitColour", settings.digitColour);
   prefs.end();
 
   displayResume();

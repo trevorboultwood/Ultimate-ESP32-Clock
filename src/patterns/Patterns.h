@@ -33,7 +33,7 @@ class PlasmaPattern : public Pattern
 public:
   const char *name() const override { return "Plasma"; }
   void draw() override;
-  bool outlinesClock() const override { return true; }
+  bool needsHalo() const override { return true; }
 
 private:
   uint16_t time_ = 0;
@@ -163,7 +163,7 @@ public:
   const char *name() const override { return "Caleidoscope"; }
   void start() override;
   void draw() override;
-  bool outlinesClock() const override { return true; }
+  bool needsHalo() const override { return true; }
 
 private:
   int16_t dx_ = 0;
@@ -177,7 +177,7 @@ class PlasmaCaleidoscopePattern : public Pattern
 public:
   const char *name() const override { return "Plasma caleidoscope"; }
   void draw() override;
-  bool outlinesClock() const override { return true; }
+  bool needsHalo() const override { return true; }
 
 private:
   uint16_t time_ = 0;
@@ -191,7 +191,7 @@ public:
   const char *name() const override { return "Noise"; }
   void start() override;
   void draw() override;
-  bool outlinesClock() const override { return true; }
+  bool needsHalo() const override { return true; }
 
 private:
   int16_t dx_ = 0;
@@ -286,7 +286,7 @@ public:
   const char *name() const override { return "Sky"; }
   void start() override;
   void draw() override;
-  bool outlinesClock() const override { return true; } // readable on any sky
+  bool needsHalo() const override { return true; } // readable on any sky
 
 private:
   struct Star

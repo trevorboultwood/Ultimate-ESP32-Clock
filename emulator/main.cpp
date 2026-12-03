@@ -10,9 +10,11 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <strings.h>
 
 #include "ClockMask.h"
 #include "Config.h"
+#include "DigitTheme.h"
 #include "Display.h"
 #include "Effects.h"
 #include "LocalTime.h"
@@ -57,6 +59,8 @@ namespace
         "  --time WHEN        Pretend it's this UTC time, e.g. \"2026-06-21 20:30\"\n"
         "  --location LAT,LON Where the clock is, for the Sky pattern (default London)\n"
         "  --weather KIND     clear, partly, cloudy, fog, rain, snow or storm\n"
+        "  --theme NAME       Digit colours: classic, white, colour, palette, rainbow,\n"
+        "                     sunset, fire, ice or shuffle\n"
         "\n"
         "Keys: Right/Space next pattern, Left previous, P new palette,\n"
         "      C toggle clock, Esc/Q quit\n");
@@ -86,6 +90,22 @@ namespace
         for (int p = 0; p < patterns.count(); p++)
           std::printf("%2d  %s\n", p, patterns.at(p).name());
         std::exit(0);
+      }
+      else if (arg == "--theme")
+      {
+        std::string want = value("--theme");
+        bool found = false;
+        for (int t = 0; t < (int)DigitTheme::Count; t++)
+          if (strcasecmp(want.c_str(), DigitPainter::name((DigitTheme)t)) == 0)
+          {
+            digitPainter.setTheme((DigitTheme)t);
+            found = true;
+          }
+        if (!found)
+        {
+          std::fprintf(stderr, "--theme: classic, white, colour, palette, rainbow, sunset, fire, ice or shuffle\n");
+          std::exit(2);
+        }
       }
       else if (arg == "--clock")
         opt.showClock = true;
@@ -206,9 +226,6 @@ namespace
       drawClock();
 
     patterns.select(index);
-
-    if (showClock && patterns.current().outlinesClock())
-      clockMask.drawOutline(display);
   }
 
   // ---- Window -----------------------------------------------------------------
@@ -389,10 +406,12 @@ int main(int argc, char **argv)
           break;
         case SDLK_RIGHT:
         case SDLK_SPACE:
+          effects.crossfadeFromCurrent(CROSSFADE_FRAMES); // as the clock's "Show"
           startPattern(patterns.index() + 1, showClock);
           lastSwitch = SDL_GetTicks();
           break;
         case SDLK_LEFT:
+          effects.crossfadeFromCurrent(CROSSFADE_FRAMES);
           startPattern(patterns.index() - 1, showClock);
           lastSwitch = SDL_GetTicks();
           break;
@@ -418,6 +437,7 @@ int main(int argc, char **argv)
       startPattern(patterns.index(), showClock);
 
     patterns.drawFrame();
+    digitPainter.paint(patterns.current().needsHalo()); // as the clock's drawing task
     present(win);
     frame++;
 

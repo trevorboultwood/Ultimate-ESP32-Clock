@@ -25,6 +25,16 @@ public:
   // Copy the whole buffer to the panel, drawing over the clock too.
   void ShowFrameComplete();
   void ClearFrame();
+
+  // ---- Transitions ----------------------------------------------------------
+  // Applied by ShowFrame() as each frame goes to the panel, over the next
+  // `frames` frames; `leds` itself is untouched, so patterns that build on
+  // their last frame (trails) aren't affected.
+  // Blend from what's in `leds` now into whatever comes next (call just
+  // before switching pattern).
+  void crossfadeFromCurrent(uint16_t frames);
+  void fadeIn(uint16_t frames);  // from black
+  void fadeOut(uint16_t frames); // to black, and stays black
   // Scale the brightness of the whole buffer down (255 = no change).
   void DimAll(byte value);
 
@@ -63,6 +73,21 @@ public:
   void NoiseVariablesSetup();
   // Fill `noise` with 3D Perlin noise at the current position.
   void FillNoise();
+
+private:
+  enum class Fade : uint8_t
+  {
+    None,
+    In,
+    Out,
+    Cross,
+  };
+  void startFade(Fade fade, uint16_t frames);
+
+  Fade fade_ = Fade::None;
+  uint16_t fadeFrames_ = 0;
+  uint16_t fadeStep_ = 0;
+  CRGB *from_ = nullptr; // crossfade source, allocated on first use
 };
 
 extern Effects effects;
