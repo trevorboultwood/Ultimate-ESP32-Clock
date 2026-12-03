@@ -9,6 +9,15 @@ Effects effects;
 //  Buffer <-> panel
 // ============================================================================
 
+static bool touchesDigit(int x, int y)
+{
+  for (int dy = -1; dy <= 1; dy++)
+    for (int dx = -1; dx <= 1; dx++)
+      if (clockMask.contains(x + dx, y + dy))
+        return true;
+  return false;
+}
+
 void Effects::ShowFrame()
 {
   // How far through the current transition, 0-255.
@@ -22,6 +31,14 @@ void Effects::ShowFrame()
     {
       if (clockMask.contains(x, y))
         continue;
+      // The dark ring round the digits is drawn here, in the same pass, so
+      // each pixel is written once per frame. (Painting it black afterwards
+      // let the panel refresh catch the pattern colour first: flicker.)
+      if (halo_ && touchesDigit(x, y))
+      {
+        display.drawPixelRGB888(x, y, 0, 0, 0);
+        continue;
+      }
       uint16_t i = XY(x, y);
       CRGB c = leds[i];
       switch (fade_)

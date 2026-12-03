@@ -408,10 +408,18 @@ bool TetrisClock::takeJustFinished()
 
 void TetrisClock::drawColon()
 {
-  // Drawn every second; black makes it look like it's been cleared.
-  uint16_t colour = showColon_ ? digits_.tetrisWHITE : digits_.tetrisBLACK;
   // Adjusted for the height the blocks fall from.
   int y = DIGITS_Y - (TETRIS_Y_DROP_DEFAULT * digits_.scale);
+
+  // Drawn every second; black makes it look like it's been cleared. In the
+  // digit theme's colour, so it doesn't flash white before the next frame
+  // repaints it.
+  uint16_t colour = digits_.tetrisBLACK;
+  if (showColon_)
+  {
+    CRGB c = digitPainter.colourAt(MATRIX_WIDTH / 2, y, CRGB::White);
+    colour = display.color565(c.r, c.g, c.b);
+  }
   digits_.drawColon(digitsX(), y, colour);
 }
 

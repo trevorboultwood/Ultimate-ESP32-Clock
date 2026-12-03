@@ -23,6 +23,7 @@ static SandPattern sandPattern;
 static LifePattern lifePattern;
 static DigitalRainPattern digitalRainPattern;
 static SkyPattern skyPattern;
+static GravityPattern gravityPattern;
 
 // The order patterns are shown in. New patterns go at the end: the
 // dashboard's on/off settings are saved by position.
@@ -44,6 +45,7 @@ static Pattern *const playlist[] = {
     &lifePattern,
     &digitalRainPattern,
     &skyPattern,
+    &gravityPattern,
 };
 static const int playlistLength = sizeof(playlist) / sizeof(playlist[0]);
 
@@ -112,6 +114,7 @@ void PatternManager::select(int index)
   Serial.print("Pattern: ");
   Serial.println(current().name());
 
+  effects.setHalo(current().needsHalo());
   current().start();
 }
 

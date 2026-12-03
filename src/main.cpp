@@ -18,6 +18,7 @@
 #include <Arduino.h>
 
 #include "Config.h"
+#include "Demo.h"
 #include "DigitTheme.h"
 #include "Display.h"
 #include "Effects.h"
@@ -75,6 +76,7 @@ void loop()
   // task on core 0 also uses, so it's done holding the renderer lock. Only
   // take it when there's something to do, so loop() doesn't wait on a frame
   // being drawn every time round.
+  demoTick(); // "Show off" mode asks for its next pattern
   int requested = patterns.takeRequest();
   bool busy = requested >= 0 || tetrisClock.updateDue() || tetrisClock.isAnimating() ||
               tetrisClock.hasNews();

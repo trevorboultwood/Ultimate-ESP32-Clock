@@ -110,9 +110,12 @@ static const char WEB_PAGE[] PROGMEM = R"html(<!doctype html>
   </section>
 
   <section>
-    <h2>Patterns</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="margin:0">Patterns</h2>
+      <button class="primary" id="demo">Show off</button>
+    </div>
     <div id="patterns"></div>
-    <p class="note">Ticked patterns take turns, one per minute. "Show" switches to that pattern now and keeps it through the next minute if that's less than 20 seconds away.</p>
+    <p class="note">Ticked patterns take turns, one per minute. "Show" switches to that pattern now and keeps it through the next minute if that's less than 20 seconds away. "Show off" plays a two-minute tour of the best ones, each with a random digit theme.</p>
   </section>
 
   <section>
@@ -156,6 +159,7 @@ function render() {
   $('version').textContent = state.firmware;
   $('h12').classList.toggle('on', state.twelveHour);
   $('h24').classList.toggle('on', !state.twelveHour);
+  $('demo').textContent = state.demo ? 'Stop' : 'Show off';
   $('styleTetris').classList.toggle('on', state.clockStyle === 0);
   $('styleSand').classList.toggle('on', state.clockStyle === 1);
 
@@ -221,6 +225,7 @@ $('brightness').oninput = e => {
 };
 $('h12').onclick = () => post('/api/settings', { twelveHour:1 }).then(refresh);
 $('h24').onclick = () => post('/api/settings', { twelveHour:0 }).then(refresh);
+$('demo').onclick = () => post('/api/demo', { on: state && state.demo ? 0 : 1 }).then(refresh);
 $('digitTheme').onchange = e => post('/api/settings', { digitTheme:e.target.value }).then(refresh);
 let colourTimer;
 $('digitColour').oninput = e => {

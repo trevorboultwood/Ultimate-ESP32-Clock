@@ -35,6 +35,10 @@ public:
   void crossfadeFromCurrent(uint16_t frames);
   void fadeIn(uint16_t frames);  // from black
   void fadeOut(uint16_t frames); // to black, and stays black
+
+  // Keep a dark one-pixel ring round the digits (set per pattern by
+  // PatternManager, for busy patterns).
+  void setHalo(bool on) { halo_ = on; }
   // Scale the brightness of the whole buffer down (255 = no change).
   void DimAll(byte value);
 
@@ -84,6 +88,7 @@ private:
   };
   void startFade(Fade fade, uint16_t frames);
 
+  bool halo_ = false;
   Fade fade_ = Fade::None;
   uint16_t fadeFrames_ = 0;
   uint16_t fadeStep_ = 0;

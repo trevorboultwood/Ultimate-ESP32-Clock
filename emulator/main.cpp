@@ -437,7 +437,7 @@ int main(int argc, char **argv)
       startPattern(patterns.index(), showClock);
 
     patterns.drawFrame();
-    digitPainter.paint(patterns.current().needsHalo()); // as the clock's drawing task
+    digitPainter.paint(); // as the clock's drawing task
     present(win);
     frame++;
 

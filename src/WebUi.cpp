@@ -1,5 +1,6 @@
 #include "WebUi.h"
 #include "Config.h"
+#include "Demo.h"
 #include "DigitTheme.h"
 #include "Display.h"
 #include "LocalTime.h"
@@ -95,6 +96,8 @@ static void handleState()
   json += settings.twelveHour ? "true" : "false";
   json += ",\"timezone\":";
   appendJsonString(json, settings.timezone);
+  json += ",\"demo\":";
+  json += demoActive() ? "true" : "false";
   json += ",\"clockStyle\":" + String(settings.clockStyle);
   json += ",\"digitTheme\":" + String(settings.digitTheme);
   char colour[8];
@@ -245,6 +248,18 @@ static void handleShow()
   sendResult(true);
 }
 
+// ?on=1 starts "Show off" mode, ?on=0 stops it.
+static void handleDemo()
+{
+  if (!authorised())
+    return;
+  if (server.arg("on") == "1")
+    demoStart();
+  else
+    demoStop();
+  sendResult(true);
+}
+
 // ---- Firmware upload --------------------------------------------------------
 
 static bool uploadRejected = false;
@@ -308,6 +323,7 @@ void webBegin()
   server.on("/api/state", HTTP_GET, handleState);
   server.on("/api/settings", HTTP_POST, handleSettings);
   server.on("/api/show", HTTP_POST, handleShow);
+  server.on("/api/demo", HTTP_POST, handleDemo);
   server.on("/update", HTTP_POST, handleUploadDone, handleUploadData);
   server.onNotFound([]() { server.send(404, "text/plain", "Not found"); });
   server.begin();

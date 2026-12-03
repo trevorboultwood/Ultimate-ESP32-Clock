@@ -28,9 +28,8 @@ static void rendererTask(void *)
       if (!tetrisClock.isAnimating())
       {
         patterns.drawFrame();
-        // The digits in their colour theme (animated themes keep moving),
-        // with a dark ring round them over busy patterns.
-        digitPainter.paint(patterns.current().needsHalo());
+        // The digits in their colour theme (animated themes keep moving).
+        digitPainter.paint();
         frames++;
       }
       xSemaphoreGive(lock);

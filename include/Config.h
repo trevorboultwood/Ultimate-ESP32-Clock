@@ -106,6 +106,8 @@ constexpr uint32_t PATTERN_FRAME_MS = 33;
 constexpr uint16_t FADE_OUT_FRAMES = 12;  // 0.4 s
 constexpr uint16_t FADE_IN_FRAMES = 15;   // 0.5 s
 constexpr uint16_t CROSSFADE_FRAMES = 24; // 0.8 s
+// How long each pattern gets in "Show off" mode (dashboard).
+constexpr uint32_t DEMO_PATTERN_MS = 8000;
 // After "Show" on the dashboard, a minute change within this long updates
 // the digits in place and keeps the chosen pattern, instead of the falling
 // blocks and the next pattern.

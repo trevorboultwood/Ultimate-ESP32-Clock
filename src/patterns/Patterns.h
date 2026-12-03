@@ -311,6 +311,43 @@ private:
   uint8_t flash_ = 0;
 };
 
+// The digits are black holes: particles orbit and fall into the time.
+class GravityPattern : public Pattern
+{
+public:
+  const char *name() const override { return "Gravity"; }
+  void start() override;
+  void draw() override;
+  bool needsHalo() const override { return true; }
+
+private:
+  struct Mass
+  {
+    float x, y, mass;
+  };
+  struct Particle
+  {
+    float x = 0, y = 0, vx = 0, vy = 0;
+  };
+  struct Flash
+  {
+    uint8_t x, y, life;
+  };
+  static const int MAX_MASSES = 8;
+  static const int PARTICLES = 110;
+  static const int MAX_FLASHES = 24;
+
+  void findMasses();
+  void spawn(Particle &p);
+
+  Mass masses_[MAX_MASSES];
+  int massCount_ = 0;
+  Particle particles_[PARTICLES];
+  Flash flashes_[MAX_FLASHES];
+  int flashCount_ = 0;
+  uint32_t frame_ = 0;
+};
+
 // Analogue clock face. Takes over the whole screen.
 class AnalogClockPattern : public Pattern
 {

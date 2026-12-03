@@ -3,9 +3,6 @@
 // classic block colours; every other theme recolours each digit pixel - as
 // the blocks fall, as the sand pours, and every frame once they've landed
 // (so animated themes keep moving).
-//
-// Busy patterns also get a dark one-pixel ring round the digits (the "halo")
-// so the time stays readable without hollowing the digits out.
 
 #include <FastLED.h>
 
@@ -40,9 +37,10 @@ public:
   // as `original`.
   CRGB colourAt(int x, int y, CRGB original) const;
 
-  // Repaint every digit pixel on the panel in the theme, and draw the dark
-  // ring round them if `halo`. Call after each pattern frame.
-  void paint(bool halo) const;
+  // Repaint every digit pixel on the panel in the theme. Call after each
+  // pattern frame. (The dark ring round the digits is drawn by
+  // Effects::ShowFrame, in the same pass as the pattern.)
+  void paint() const;
 
 private:
   DigitTheme active() const { return theme_ == DigitTheme::Shuffle ? shuffled_ : theme_; }

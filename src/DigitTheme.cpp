@@ -86,32 +86,18 @@ CRGB DigitPainter::colourAt(int x, int y, CRGB original) const
   }
 }
 
-void DigitPainter::paint(bool halo) const
+void DigitPainter::paint() const
 {
-  bool recolour = active() != DigitTheme::Classic;
-  if (!recolour && !halo)
+  // Only the digit pixels, which patterns never draw on, so each is written
+  // once per frame. (Classic keeps the Tetris library's own colours.)
+  if (active() == DigitTheme::Classic)
     return;
 
   for (int y = 0; y < MATRIX_HEIGHT; y++)
     for (int x = 0; x < MATRIX_WIDTH; x++)
-    {
       if (clockMask.contains(x, y))
       {
-        if (recolour)
-        {
-          CRGB c = colourAt(x, y, CRGB::White);
-          display.drawPixelRGB888(x, y, c.r, c.g, c.b);
-        }
+        CRGB c = colourAt(x, y, CRGB::White);
+        display.drawPixelRGB888(x, y, c.r, c.g, c.b);
       }
-      else if (halo)
-      {
-        // A pixel touching a digit: keep it dark.
-        bool touches = false;
-        for (int dy = -1; dy <= 1 && !touches; dy++)
-          for (int dx = -1; dx <= 1 && !touches; dx++)
-            touches = clockMask.contains(x + dx, y + dy);
-        if (touches)
-          display.drawPixelRGB888(x, y, 0, 0, 0);
-      }
-    }
 }
